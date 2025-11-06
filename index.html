@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wallpaper Gallery - Home</title>
+<style>
+:root{
+  --bg:#f7fbf7;
+  --panel:#fff;
+  --accent:#0f9d58;
+  --muted:#6b7a72;
+  --shadow:0 10px 30px rgba(0,0,0,0.08);
+  --radius:16px;
+  --transition:0.3s ease;
+  --max-width:1400px;
+  --navbar-height:72px;
+  --gradient:linear-gradient(135deg,#0f9d58,#34c38f);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{
+  height:100%;
+  font-family:'Inter',sans-serif;
+  color:#16352b;
+  background:var(--bg);
+  overflow-x:hidden; /* prevents horizontal scroll */
+}
+
+a{text-decoration:none;color:inherit;}
+img{max-width:100%;display:block;}
+
+/* Navbar overlay */
+.navbar{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  width:100%;
+  background:rgba(255,255,255,0.95); /* semi-transparent overlay */
+  backdrop-filter:blur(10px); 
+  box-shadow:0 6px 20px rgba(0,0,0,0.1);
+  border-bottom-left-radius:var(--radius);
+  border-bottom-right-radius:var(--radius);
+  z-index:1000;
+  padding:12px 20px;
+}
+.navbar-inner{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  max-width:var(--max-width);
+  margin:0 auto;
+}
+.nav-logo img{
+  height:40px;
+  width:auto;
+  transition:transform 0.25s ease;
+}
+.nav-logo img:hover{transform:scale(1.05);}
+.nav-links{
+  display:flex;
+  gap:16px;
+}
+.nav-link{
+  padding:10px 18px;
+  font-weight:600;
+  font-size:16px;
+  color:var(--accent);
+  border:2px solid var(--accent);
+  border-radius:12px;
+  transition:all var(--transition);
+}
+.nav-link:hover{
+  background:var(--accent);
+  color:#fff;
+  transform:translateY(-2px);
+  box-shadow:0 6px 18px rgba(0,0,0,0.15);
+}
+
+/* Wrapper to push content below navbar */
+.wrapper {
+  padding-top: var(--navbar-height);
+}
+
+/* Hero */
+.hero{
+  max-width:var(--max-width);
+  margin:40px auto 80px;
+  padding:0 20px;
+  text-align:center;
+  position:relative;
+}
+.hero h1{
+  font-size:clamp(2rem, 6vw, 3.5rem);
+  margin-bottom:20px;
+  background:var(--gradient);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  margin-top: 130px;
+}
+.hero p{
+  font-size:clamp(1rem, 4vw, 1.3rem);
+  margin-bottom:40px;
+  color:var(--muted);
+}
+.hero::after{
+  content:"";
+  position:absolute;
+  top:10%;
+  left:50%;
+  transform:translateX(-50%);
+  width:400px;
+  height:400px;
+  background:radial-gradient(circle, var(--accent), transparent 70%);
+  opacity:0.1;
+  border-radius:50%;
+  pointer-events:none;
+  animation:float 20s linear infinite;
+}
+@keyframes float{
+  0%{transform:translateX(-50%) translateY(0);}
+  50%{transform:translateX(-50%) translateY(20px);}
+  100%{transform:translateX(-50%) translateY(0);}
+}
+
+/* Features */
+.features{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:24px;
+  max-width:var(--max-width);
+  margin:0 auto 80px;
+  padding:0 20px;
+}
+.feature-card{
+  background:var(--panel);
+  padding:32px 24px;
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  width:min(90%,300px);
+  text-align:center;
+  transition:transform 0.3s ease, box-shadow 0.3s ease;
+}
+.feature-card:hover{
+  transform:translateY(-10px);
+  box-shadow:0 24px 50px rgba(0,0,0,0.12);
+}
+.feature-card h3{margin-bottom:12px;}
+.feature-card p{color:var(--muted);}
+
+/* Stats */
+.stats{
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:24px;
+  max-width:var(--max-width);
+  margin:0 auto 80px;
+  padding:0 20px;
+  text-align:center;
+}
+.stat{
+  background:var(--panel);
+  padding:24px 36px;
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  transition:transform 0.3s ease, box-shadow 0.3s ease;
+}
+.stat:hover{
+  transform:translateY(-6px);
+  box-shadow:0 20px 50px rgba(0,0,0,0.12);
+}
+.stat h3{
+  font-size:2rem;
+  margin-bottom:8px;
+  color:var(--accent);
+}
+.stat p{
+  font-size:1rem;
+  color:var(--muted);
+}
+
+/* FAQ */
+.faq{
+  max-width:var(--max-width);
+  margin:0 auto 80px;
+  padding:0 20px;
+}
+.faq h2{
+  text-align:center;
+  font-size:2rem;
+  margin-bottom:30px;
+  color:var(--accent);
+}
+.faq-item{
+  background:var(--panel);
+  border-radius:var(--radius);
+  margin-bottom:16px;
+  box-shadow:var(--shadow);
+  overflow:hidden;
+}
+.faq-item button{
+  width:100%;
+  padding:16px;
+  background:transparent;
+  border:none;
+  text-align:left;
+  font-size:1.1rem;
+  font-weight:600;
+  cursor:pointer;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.faq-item p{
+  padding:0 16px 16px;
+  color:var(--muted);
+  display:none;
+}
+.faq-item.open p{display:block;}
+
+/* Footer */
+footer{
+  background:rgba(255,255,255,0.9);
+  backdrop-filter:blur(10px);
+  border-top:1px solid #dfe7df;
+  box-shadow:0 -6px 20px rgba(0,0,0,0.05);
+  padding:36px 20px;
+  text-align:center;
+  font-size:0.95rem;
+  color:var(--muted);
+}
+footer a{
+  color:var(--accent);
+  text-decoration:none;
+  transition:color .2s ease, transform .2s ease;
+}
+footer a:hover{
+  color:#0a7d45;
+  transform:scale(1.05);
+  text-decoration:underline;
+}
+
+/* Mobile Optimizations */
+@media(max-width:768px){
+  .navbar-inner{
+    flex-direction:column;
+    align-items:center;
+    gap:12px;
+  }
+  .nav-links{
+    flex-direction:column;
+    gap:12px;
+    width:100%;
+    max-width:250px;
+    align-items:center;
+  }
+  .nav-link{
+    width:100%;
+    text-align:center;
+  }
+  .hero{margin-top:40px;} /* spacing handled by wrapper now */
+  .features,.stats{gap:16px;}
+  .feature-card,.stat{width:100%;}
+  .faq h2{font-size:1.8rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="nav-logo">
+      <img src="./FLEXO/FLEXO_logo.png" alt="FLEXO Logo">
+    </a>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link">HOME</a>
+      <a href="wallpapers.html" class="nav-link">WALLPAPERS</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Wrapper -->
+<div class="wrapper">
+
+  <!-- Hero -->
+  <section class="hero">
+    <h1>Explore Stunning Wallpapers</h1>
+    <p>Awesome wallpapers for your desktop and mobile devices. Upgrade your device experience with these wallpapers!</p>
+  </section>
+
+  <!-- Features -->
+  <section class="features">
+    <div class="feature-card">
+      <h3>High Resolution</h3>
+      <p>Optimized for desktop and mobile with stunning clarity.</p>
+    </div>
+    <div class="feature-card">
+      <h3>Unique Collections</h3>
+      <p>These wallpapers never touched the internet before.</p>
+    </div>
+    <div class="feature-card">
+      <h3>Fast Browsing</h3>
+      <p>Quick searching and fast downloads so you have no issues.</p>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <section class="stats">
+    <div class="stat"><h3>5+</h3><p>Wallpapers</p></div>
+    <div class="stat"><h3>5+</h3><p>Members</p></div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="faq">
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-item">
+      <button>Are the wallpapers free?<span>+</span></button>
+      <p>Yes! All wallpapers are completely free to download and use.</p>
+    </div>
+    <div class="faq-item">
+      <button>Can I request a wallpaper?<span>+</span></button>
+      <p>You can contact us through the Discord at the bottom of the page to request wallpapers.</p>
+    </div>
+    <div class="faq-item">
+      <button>Are wallpapers high resolution?<span>+</span></button>
+      <p>All images are high resolution, optimized for mobile and desktop screens.</p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2025 FLEXO. All rights reserved.</p>
+    <p>Follow us on 
+       | <a href="https://discord.gg/PWsPstaWBV" target="_blank" rel="noopener"><strong>Discord</strong></a> |
+    </p>
+    <small>This is the official FLEXO Website.</small>
+  </footer>
+
+</div>
+
+<script>
+// FAQ Accordion
+document.querySelectorAll('.faq-item button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    btn.parentElement.classList.toggle('open');
+  });
+});
+</script>
+
+</body>
+</html>

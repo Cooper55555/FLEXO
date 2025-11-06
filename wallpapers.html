@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Wallpaper Gallery - FLEXO</title>
+<style>
+:root{
+  --bg:#f7fbf7;
+  --panel:#fff;
+  --accent:#0f9d58;
+  --accent-dark:#0a7d45;
+  --muted:#6b7a72;
+  --shadow:0 10px 30px rgba(0,0,0,0.08);
+  --radius:16px;
+  --max-width:1400px;
+  --transition:0.25s ease;
+  --navbar-height:72px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:var(--bg);}
+body{
+  font-family:'Inter',sans-serif;
+  color:#16352b;
+  display:flex;
+  flex-direction:column;
+  min-height:100vh;
+}
+
+/* Navbar */
+.navbar{
+  position:sticky;
+  top:0;
+  background:var(--panel);
+  box-shadow:0 6px 20px rgba(0,0,0,0.1);
+  border-bottom-left-radius:var(--radius);
+  border-bottom-right-radius:var(--radius);
+  z-index:100;
+}
+.navbar-inner{
+  max-width:var(--max-width);
+  margin:0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:12px 28px;
+  gap:20px;
+  flex-wrap:wrap;
+}
+
+/* Logo */
+.nav-logo{
+  display:flex;
+  align-items:center;
+  text-decoration:none;
+}
+.logo-img{
+  height:40px;
+  width:auto;
+  object-fit:contain;
+  transition:transform .25s ease;
+}
+.logo-img:hover{transform:scale(1.05);}
+
+/* Nav links */
+.nav-center{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  flex-wrap:wrap;
+  justify-content:center;
+}
+.nav-link{
+  padding:10px 20px;
+  font-weight:600;
+  font-size:16px;
+  color:var(--accent);
+  border:2px solid var(--accent);
+  border-radius:12px;
+  background:transparent;
+  text-decoration:none;
+  transition:all .3s ease;
+}
+.nav-link:hover{
+  background:var(--accent);
+  color:#fff;
+  transform:translateY(-2px);
+  box-shadow:0 6px 18px rgba(0,0,0,0.15);
+}
+
+/* Toolbar */
+.toolbar{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  flex-wrap:wrap;
+}
+
+/* Filter dropdown */
+.filter-select {
+  padding: 10px 16px;
+  border-radius: 50px;
+  border: 2px solid var(--accent-dark);
+  background: #fff;
+  color: #16352b;
+  font-weight: 500;
+  outline: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  height: 40px; /* matches search bar height */
+  min-width: 160px; /* keeps it visually balanced */
+  box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+}
+.filter-select:hover {
+  border-color: var(--accent);
+  color: var(--accent-dark);
+  background: #f9fff9;
+}
+
+
+/* Search bar */
+.search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: linear-gradient(135deg, #ffffff, #f4fff6);
+  border: 2px solid var(--accent-dark);
+  border-radius: 50px;
+  padding: 8px 16px;
+  min-width: 280px;
+  max-width: 440px;
+  flex:1;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+  transition: all 0.3s ease;
+}
+.search-icon {
+  flex-shrink: 0;
+  font-size: 18px;
+  color: var(--accent-dark);
+  margin-right: 10px;
+}
+.search-wrap input {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 15px;
+  color: #16352b;
+  width: 100%;
+  padding: 6px 8px;
+}
+.search-wrap input::placeholder {
+  color: #91a398;
+}
+
+/* Clear button */
+.search-clear {
+  position: absolute;
+  right: 14px;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 16px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, color 0.2s ease;
+}
+.search-wrap:hover .search-clear,
+.search-wrap input:not(:placeholder-shown) ~ .search-clear {
+  opacity: 0.7;
+  pointer-events: auto;
+}
+.search-clear:hover { color: var(--accent-dark); opacity: 1; }
+
+/* Density slider */
+input[type="range"]{
+  -webkit-appearance:none;
+  width:120px;height:6px;
+  background:#e0e7e5;border-radius:3px;
+  outline:none;cursor:pointer;
+}
+input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:16px;height:16px;
+  background:var(--accent-dark);border-radius:50%;
+  box-shadow:0 2px 6px rgba(0,0,0,0.2);
+  transition:transform .2s ease;
+}
+input[type="range"]::-webkit-slider-thumb:hover{transform:scale(1.2);}
+input[type="range"]::-moz-range-thumb{
+  width:16px;height:16px;background:var(--accent-dark);
+  border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,0.2);
+  transition:transform .2s ease;
+}
+input[type="range"]::-moz-range-thumb:hover{transform:scale(1.2);}
+
+/* Main */
+main{
+  flex:1;
+  max-width:var(--max-width);
+  margin:0 auto;
+  padding:24px 20px 60px;
+}
+.gallery-wrap{margin-top:24px;}
+.masonry{
+  display:flex;
+  gap:20px;
+  align-items:flex-start;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+.column{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+  min-width:250px;
+}
+.card{
+  background:var(--panel);
+  border-radius:var(--radius);
+  overflow:hidden;
+  box-shadow:var(--shadow);
+  transition:transform var(--transition),box-shadow var(--transition);
+  cursor:pointer;
+}
+.card:hover{
+  transform:translateY(-8px) scale(1.02);
+  box-shadow:0 20px 50px rgba(0,0,0,0.12);
+}
+.card-img{display:block;width:100%;height:auto;object-fit:cover;}
+.card-meta{
+  padding:14px 16px 16px;
+  display:flex;align-items:center;gap:12px;
+}
+.meta-left{flex:1;}
+.meta-title{font-weight:700;font-size:15px;margin-bottom:4px;}
+.meta-sub{
+  font-size:13px;color:var(--muted);
+  cursor:pointer;color:#0f9d58;text-decoration:underline;
+}
+.card-meta button{
+  padding:4px 8px;
+  background:#0f9d58;
+  color:white;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+}
+.empty{
+  padding:32px;
+  border-radius:16px;
+  background:linear-gradient(180deg,#fcfffc,#f0fbf1);
+  text-align:center;
+  font-size:16px;
+  color:var(--muted);
+}
+.hidden{display:none!important;}
+
+/* Footer */
+footer{
+  background:rgba(255,255,255,0.9);
+  backdrop-filter:blur(10px);
+  border-top:1px solid #dfe7df;
+  box-shadow:0 -6px 20px rgba(0,0,0,0.05);
+  padding:36px 20px;
+  text-align:center;
+  font-size:0.95rem;
+  color:var(--muted);
+  transition:all .3s ease;
+}
+footer p{margin:8px 0;}
+footer a{
+  color:var(--accent);
+  text-decoration:none;
+  transition:color .2s ease, transform .2s ease;
+}
+footer a:hover{
+  color:#0a7d45;
+  transform:scale(1.05);
+  text-decoration:underline;
+}
+footer small{
+  display:block;
+  margin-top:8px;
+  font-size:0.85rem;
+  opacity:0.8;
+}
+
+/* Modal styles */
+.artist-modal {
+  position: fixed;
+  top:0; left:0; width:100%; height:100%;
+  background: rgba(0,0,0,0.5);
+  display:flex; justify-content:center; align-items:center;
+  opacity:0; pointer-events:none; transition: opacity 0.3s ease; z-index:1000;
+}
+.artist-modal.show { opacity:1; pointer-events:auto; }
+.artist-modal-content {
+  background:#fff; padding:28px 24px; border-radius:20px;
+  max-width:400px; width:90%; text-align:center;
+  box-shadow:0 12px 40px rgba(0,0,0,0.25);
+  transform: scale(0.8); transition: transform 0.3s ease;
+}
+.artist-modal.show .artist-modal-content { transform: scale(1); }
+.artist-modal-close {
+  position:absolute; top:12px; right:12px; border:none; background:none;
+  font-size:22px; cursor:pointer; color:#333;
+}
+.modal-rank {
+  margin: 12px 0 4px;
+  font-weight: 600;
+  color: #000; /* Black for rank */
+}
+#modalArtistName {
+  color: #0f9d58; /* Green for artist name */
+}
+.modal-count {
+  margin: 4px 0 0;
+  color: #555;
+  font-size: 0.95rem;
+}
+
+
+/* Responsive adjustments */
+@media(max-width:1100px){.column{min-width:220px;} input[type="range"]{display: none;}}
+@media(max-width:880px){.navbar-inner{flex-direction:column;align-items:center;gap:12px;} .nav-center{order:3;flex-wrap:wrap;justify-content:center;} .toolbar{order:2;flex-wrap:wrap;justify-content:center;gap:8px;width:100%;} .search-wrap{min-width:180px;} input[type="range"]{display: none;}}
+@media(max-width:600px){.nav-link{padding:10px 18px;font-size:14px;width:100%;text-align:center;} .filter-select{padding:6px 10px;font-size:13px;} .search-wrap input{font-size:13px;} input[type="range"]{display: none;} .card-meta{padding:10px 12px 12px;} .meta-title{font-size:14px;} .meta-sub{font-size:12px;} .column{min-width:180px;}}
+@media(max-width:400px){.logo-img{height:36px;} .search-wrap{min-width:140px;padding:5px 8px;} .filter-select{padding:5px 8px;font-size:12px;width:100%;} .nav-link{font-size:13px;padding:10px 18px;} .search-wrap input{font-size:13px;} .column{min-width:160px;} .card-meta{padding:8px 10px;} .meta-title{font-size:13px;} input[type="range"]{display: none;} .meta-sub{font-size:11px;} .empty{font-size:14px;padding:24px;}}
+@media(max-width:250px){.logo-img{height:32px;} .search-wrap{min-width:100px;padding:4px 6px;} .filter-select{padding:3px 6px;font-size:11px;width:100%;} .nav-link{font-size:11px;padding:10px 18px;} input[type="range"]{display: none;} .column{min-width:140px;} .card-meta{padding:6px 8px;} .meta-title{font-size:12px;} .meta-sub{font-size:10px;} .empty{font-size:12px;padding:16px;}}
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="nav-logo">
+      <img src="./FLEXO/FLEXO_logo.png" alt="FLEXO Logo" class="logo-img">
+    </a>
+    <div class="nav-center">
+      <a href="index.html" class="nav-link">HOME</a>
+      <a href="wallpapers.html" class="nav-link">WALLPAPERS</a>
+    </div>
+    <div class="toolbar">
+      <select id="filterCategory" class="filter-select">
+        <option value="all">All</option>
+        <option value="life">Life</option>
+        <option value="drawing">Drawing</option>
+        <option value="anime">Anime</option>
+      </select>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input id="search" placeholder="Search wallpapers, tags, artists..." />
+        <button id="clearSearch" class="search-clear" title="Clear search">✕</button>
+      </div>
+      <input id="density" type="range" min="1" max="3" value="2" title="Adjust density">
+    </div>
+  </div>
+</nav>
+
+<!-- Main -->
+<main id="app">
+<section class="gallery-wrap">
+  <div id="masonry" class="masonry" aria-live="polite"></div>
+  <div id="empty" class="empty hidden">
+    <h3>No images yet</h3>
+    <p>No matching wallpapers.</p>
+  </div>
+</section>
+</main>
+
+<!-- Modal -->
+<div id="artistModal" class="artist-modal">
+  <div class="artist-modal-content">
+    <button id="closeModal" class="artist-modal-close">✕</button>
+    <h2 id="modalArtistName"></h2>
+    <p id="modalArtistRank" class="modal-rank"></p>
+    <p id="modalArtistCount" class="modal-count"></p>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer>
+  <p>&copy; 2025 FLEXO. All rights reserved.</p>
+  <p>Follow us on 
+     | <a href="https://discord.gg/PWsPstaWBV" target="_blank" rel="noopener"><strong>Discord</strong></a> |
+  </p>
+  <small>This is the official FLEXO Website.</small>
+</footer>
+
+<script>
+const IMAGES=[
+  {url:'./Life/life_1.jpg',title:'6-11-2025',artist:'Reneetje',tags:['life', 'sea', 'nature']},
+  {url:'./Life/life_2.jpg',title:'6-11-2025',artist:'Reneetje',tags:['life', 'sea', 'nature', 'village']},
+  {url:'./Life/life_3.jpg',title:'6-11-2025',artist:'Reneetje',tags:['life', 'sea', 'ship']},
+  {url:'./Life/life_4.jpg',title:'6-11-2025',artist:'Reneetje',tags:['life', 'sea', 'nature', 'village']},
+  {url:'./Life/life_5.jpg',title:'6-11-2025',artist:'Reneetje',tags:['life', 'sea', 'nature']},
+];
+
+const state={images:[...IMAGES],density:2,query:'',filter:'all',columns:3};
+const masonry=document.getElementById('masonry');
+const emptyEl=document.getElementById('empty');
+
+function el(tag,props={},...children){
+  const n=document.createElement(tag);
+  for(const k in props){
+    if(k==='class') n.className=props[k];
+    else n.setAttribute(k,props[k]);
+  }
+  children.forEach(c=>{
+    if(typeof c==='string') n.appendChild(document.createTextNode(c));
+    else n.appendChild(c);
+  });
+  return n;
+}
+
+function debounce(fn,t=180){let id;return(...a)=>{clearTimeout(id);id=setTimeout(()=>fn(...a),t);} }
+
+function calcColumns(){
+  const w=document.documentElement.clientWidth;
+  let base=1;
+  if(w>1400) base=4;
+  else if(w>1100) base=3;
+  else if(w>800) base=2;
+  else base=1;
+  state.columns=Math.max(1,base+(state.density-2));
+}
+
+function clearMasonry(){masonry.innerHTML='';}
+
+function filterFn(item){
+  const query=state.query.toLowerCase();
+  const matchesQuery=!query || ((item.title||'').toLowerCase().includes(query) || (item.tags||[]).some(t=>t.toLowerCase().includes(query)) || (item.artist||'').toLowerCase().includes(query));
+  const matchesFilter=state.filter==='all' || (item.tags||[]).includes(state.filter);
+  return matchesQuery && matchesFilter;
+}
+
+function getArtistStats(){
+  const stats={};
+  state.images.forEach(img=>{
+    const a=img.artist||'Unknown';
+    stats[a]=stats[a]?stats[a]+1:1;
+  });
+  return stats;
+}
+
+function getRank(count){
+  if(count>=100) return 'Master';
+  if(count>=10) return 'Expert';
+  return 'Rookie';
+}
+
+function showModal(artist, rank, count){
+  const modal = document.getElementById('artistModal');
+  document.getElementById('modalArtistName').textContent = artist;
+  document.getElementById('modalArtistRank').textContent = `Rank: ${rank}`;
+  document.getElementById('modalArtistCount').textContent = `Wallpapers published: ${count}`;
+  modal.classList.add('show');
+}
+
+function closeModal(){
+  document.getElementById('artistModal').classList.remove('show');
+}
+
+function createCard(data){
+  const c=el('article',{class:'card',tabindex:0});
+  const img=new Image();
+  img.className='card-img';
+  img.alt=data.title||'Wallpaper';
+  img.loading='lazy';
+  img.src=data.url;
+  img.addEventListener('load',()=>{data._w=img.naturalWidth;data._h=img.naturalHeight;});
+
+  const meta=el('div',{class:'card-meta'});
+  const left=el('div',{class:'meta-left'});
+  left.appendChild(el('div',{class:'meta-title'},data.title||'Untitled'));
+
+  const artistEl=el('div',{class:'meta-sub'},data.artist||'Unknown');
+  artistEl.addEventListener('click',()=>{
+    const stats=getArtistStats();
+    const count=stats[data.artist]||0;
+    const rank=getRank(count);
+    showModal(data.artist, rank, count);
+  });
+
+  left.appendChild(artistEl);
+  meta.appendChild(left);
+
+  const downloadBtn=el('button',{},'Download');
+  downloadBtn.addEventListener('click',async()=>{
+    const response = await fetch(data.url);
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = (data.title||'wallpaper')+'.jpg';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+  meta.appendChild(downloadBtn);
+
+  c.appendChild(img);
+  c.appendChild(meta);
+  return c;
+}
+
+function render(){
+  calcColumns();
+  clearMasonry();
+  const visible=state.images.filter(filterFn);
+  if(visible.length===0){emptyEl.classList.remove('hidden');return;}else emptyEl.classList.add('hidden');
+  const cols=Array.from({length:state.columns},()=>el('div',{class:'column'}));
+  cols.forEach(c=>masonry.appendChild(c));
+  const heights=Array(state.columns).fill(0);
+  visible.forEach(img=>{
+    const colIdx=heights.indexOf(Math.min(...heights));
+    const card=createCard(img);
+    cols[colIdx].appendChild(card);
+    heights[colIdx]+=(img._h||300)/(img._w||500);
+  });
+}
+
+const searchInput=document.getElementById('search');
+const clearBtn=document.getElementById('clearSearch');
+const filterSelect=document.getElementById('filterCategory');
+
+searchInput.addEventListener('input',debounce(e=>{
+  state.query=e.target.value.trim();
+  clearBtn.style.opacity=state.query?'0.7':'0';
+  clearBtn.style.pointerEvents=state.query?'auto':'none';
+  render();
+}));
+
+clearBtn.addEventListener('click',()=>{
+  searchInput.value='';
+  state.query='';
+  clearBtn.style.opacity='0';
+  clearBtn.style.pointerEvents='none';
+  render();
+  searchInput.focus();
+});
+
+filterSelect.addEventListener('change',e=>{
+  state.filter=e.target.value;
+  render();
+});
+
+document.getElementById('density').addEventListener('input',e=>{state.density=parseInt(e.target.value,10);render();});
+window.addEventListener('resize',debounce(()=>{render();},220));
+
+// Modal close events
+document.getElementById('closeModal').addEventListener('click',closeModal);
+document.getElementById('artistModal').addEventListener('click',e=>{
+  if(e.target.id==='artistModal') closeModal();
+});
+
+render();
+</script>
+</body>
+</html>
